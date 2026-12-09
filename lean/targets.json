@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-145327-B3D1-AlexanderssonLeiteFundamentalLengthRealRootedness",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For a positive integer \\(n\\), let \\([n]=\\{1,\\ldots,n\\}\\). Let \\(h\\colon[n]\\to[n]\\) be weakly increasing with \\(h(i)\\ge i\\) for every \\(i\\), and let \\(H_h\\) be the natural unit interval graph with edges \\(\\{i,j\\}\\) for \\(i<j\\le h(i)\\).\n\nFor \\(q\\in\\mathbb R_{\\ge 0}\\), define the chromatic quasisymmetric function\n\\[\nX_{H_h}(X;q)=\\sum_{\\kappa\\ \\mathrm{proper}}q^{\\operatorname{asc}(\\kappa)}\n  \\prod_{i=1}^{n}x_{\\kappa(i)},\n\\qquad\n\\operatorname{asc}(\\kappa)=\\#\\{(i,j):i<j\\le h(i),\\ \\kappa(i)<\\kappa(j)\\},\n\\]\nwhere \\(\\kappa\\colon[n]\\to\\mathbb Z_{>0}\\). For \\(S\\subseteq[n-1]\\), Gessel's fundamental function \\(F_{n,S}\\) is the sum of \\(x_{a_1}\\cdots x_{a_n}\\) over \\(1\\le a_1\\le\\cdots\\le a_n\\), with \\(a_j<a_{j+1}\\) for each \\(j\\in S\\). Define the linear map \\(\\Psi_t\\) by \\(\\Psi_t(F_{n,S})=t^{|S|+1}\\) and \\(\\Psi_t(1)=1\\).\n\nDoes \\(\\Psi_t(X_{H_h}(X;q))\\) have only real zeros as a polynomial in \\(t\\) for every such \\(n,h,q\\)?",
+          "title": "Real-rootedness of weighted fundamental-length specializations (Alexandersson–Leite, Question 6.7)",
+          "value": "The question tests whether the principal specialization that records fundamental-basis length retains the real-rootedness of the ordinary chordal chromatic case in the presence of ascent weights."
+        },
+        "zh": {
+          "statement": "设 \\(n\\) 为正整数，记 \\([n]=\\{1,\\ldots,n\\}\\)。设 \\(h\\colon[n]\\to[n]\\) 单调不减且对每个 \\(i\\) 都有 \\(h(i)\\ge i\\)。令 \\(H_h\\) 为自然单位区间图，其边为满足 \\(i<j\\le h(i)\\) 的 \\(\\{i,j\\}\\)。\n\n对 \\(q\\in\\mathbb R_{\\ge 0}\\)，定义染色拟对称函数\n\\[\nX_{H_h}(X;q)=\\sum_{\\kappa\\ \\mathrm{proper}}q^{\\operatorname{asc}(\\kappa)}\n  \\prod_{i=1}^{n}x_{\\kappa(i)},\n\\qquad\n\\operatorname{asc}(\\kappa)=\\#\\{(i,j):i<j\\le h(i),\\ \\kappa(i)<\\kappa(j)\\},\n\\]\n其中 \\(\\kappa\\colon[n]\\to\\mathbb Z_{>0}\\) 遍历正常染色。对 \\(S\\subseteq[n-1]\\)，Gessel 基本拟对称函数 \\(F_{n,S}\\) 是所有满足 \\(1\\le a_1\\le\\cdots\\le a_n\\) 且对每个 \\(j\\in S\\) 均有 \\(a_j<a_{j+1}\\) 的单项式 \\(x_{a_1}\\cdots x_{a_n}\\) 之和。线性映射 \\(\\Psi_t\\) 由 \\(\\Psi_t(F_{n,S})=t^{|S|+1}\\) 和 \\(\\Psi_t(1)=1\\) 定义。\n\n对所有这样的 \\(n,h,q\\)，关于 \\(t\\) 的多项式 \\(\\Psi_t(X_{H_h}(X;q))\\) 是否只有实根？",
+          "title": "带权基本基长度特化的实根性（Alexandersson–Leite，问题 6.7）",
+          "value": "该问题考察记录基本基长度的主特化在引入上升权重后，能否保持普通弦图染色情形的实根性。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Per Alexandersson",
+          "Leonardo Saud Maia Leite"
+        ],
+        "locator": "arXiv:2610.41502v1, §6.4, Question 6.7, final yes/no clause (printed p. 29). Definitions in §§5.2–5.3 and 6.1 (printed pp. 22–23 and 25).",
+        "path": "README.md",
+        "prior_credit": "Corollary 6.2 records Brenti’s real-rootedness theorem for the ordinary chordal chromatic case at q = 1. Theorem 5.2 proves all-weight real-rootedness for the acyclic sink specialization, identified with the elementary-length specialization by (23). TrureTuring refutes the weighted fundamental-length assertion in AlexanderssonLeiteFundamentalLengthRefutation.result using the naturally labeled four-vertex path at q = 16.",
+        "revision": "32d030521be75a4b5ba5174bb34652735b478aea",
+        "sha256": "776c9cedb2eec3167d2c1d4c344fa09be9ade3b2f9aa7270d4393590afedf5b6"
+      },
+      "state": "preparing",
+      "target_digest": "5914977fbc36c4a34ba3b25f06bc4432d0511e4f7a3f4495e936c5c8d30101e9"
+    }
+  }
 }
