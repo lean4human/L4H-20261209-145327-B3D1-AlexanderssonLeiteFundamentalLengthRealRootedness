@@ -24,6 +24,30 @@
           "value": "该问题考察记录基本基长度的主特化在引入上升权重后，能否保持普通弦图染色情形的实根性。"
         }
       },
+      "review": {
+        "boundary_cases": "The target includes q = 0 with q^0 = 1, and n = 1 with Ψ_t(F_{1,∅}) = t. Its sourceImage definition also implements Ψ_t(1) = 1 for degree zero.",
+        "correspondence": {
+          "conclusion": "The affirmative answer is the assertion (sourceImage h q).Splits for every admissible triple. Solution.lean cites the pinned refutation to prove the negation.",
+          "correspondence": "Each cut set records the strict rises of an increasing word. A finite palette gives its exact weighted coloring coefficient. Summing the monomial images over all cut supersets recovers the prescribed fundamental-basis values.",
+          "definitions": "Sections 5.2 and 5.3 define the natural unit interval graph and the ascent-weighted proper-coloring sum. Section 6.1 defines Gessel’s basis and Ψ_t(F_{n,S}) = t^(|S|+1).",
+          "hypotheses": "The order-preserving shift from Fin n to [n] transports the Hessenberg conditions. The target retains positive n, monotone and extensive h, and every real q ≥ 0.",
+          "reviewer": "site-review-y1sV2HQVbAyGa7tjXjsTe133_shlHPWqOx2Be66qZPo",
+          "scope": "The frozen statement fixes Ψ_t and covers the final yes/no clause. Proposition 6.1 and the reciprocity paragraph give the equivalent version with ω applied to X_{H_h}(X;q). The classification of normalized linear maps asks for a larger result.",
+          "source_statement": "The last sentence of Question 6.7 asks whether Ψ_t(X_{H_h}(X;q)) is real-rooted for every h and q described just before it. The question is on printed p. 29 of arXiv:2610.41502v1."
+        },
+        "dependencies": "The frozen target uses Mathlib graph colorings, finite sums, linear maps and polynomial splitting. The proposed disproof separately imports the fixed TrureTuring module.",
+        "domains": "The degree is a positive natural number, vertices are naturally ordered, colors are positive integers, and the weight is a nonnegative real. The specialization is a polynomial over ℝ in the variable t.",
+        "evidence": {
+          "audit_sha256": "4b75b647f50a4242607ecea7648b9910009c75ecb2a85a962b563c3d0e76422f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "2ca8bf3eab0eb128d734e45c1f894b229b4bace5c14ae7d052313e8324b5fca7"
+        },
+        "nonvacuity": "The identity is an admissible Hessenberg function in every positive degree. Evaluating the image at t = 1 selects the full-cut coefficient, which is at least 1 by the decreasing injective coloring.",
+        "preparer": "site-publication-32d030521be75a4b5ba5174bb34652735b478aea",
+        "reviewer": "site-review-y1sV2HQVbAyGa7tjXjsTe133_shlHPWqOx2Be66qZPo",
+        "source_sha256": "776c9cedb2eec3167d2c1d4c344fa09be9ade3b2f9aa7270d4393590afedf5b6",
+        "target_digest": "5914977fbc36c4a34ba3b25f06bc4432d0511e4f7a3f4495e936c5c8d30101e9"
+      },
       "source": {
         "authors": [
           "Per Alexandersson",
@@ -35,7 +59,7 @@
         "revision": "32d030521be75a4b5ba5174bb34652735b478aea",
         "sha256": "776c9cedb2eec3167d2c1d4c344fa09be9ade3b2f9aa7270d4393590afedf5b6"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "5914977fbc36c4a34ba3b25f06bc4432d0511e4f7a3f4495e936c5c8d30101e9"
     }
   }
