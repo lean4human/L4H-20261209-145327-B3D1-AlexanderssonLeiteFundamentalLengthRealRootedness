@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "h equal to the identity produces the edgeless graph. Taking h constantly equal to the final label produces the complete graph.",
+      "clause": "hessenberg-graph",
+      "conclusion": "The graph constructed here is the naturally labeled graph H_h whose chromatic specialization is tested for splitting in the final declaration.",
+      "definitions": "The shift i ↦ i+1 sends Fin n to [n]. HessenbergEdge uses i < j ≤ h(i), and the two orientations together give the undirected adjacency.",
+      "dependencies": "Adjacency uses the inherited order on Fin n and the Mathlib SimpleGraph type. Edge orientation for ascents comes from the same order.",
+      "hypotheses": "Monotone h gives weak increase and the separate pointwise inequality requires i ≤ h i at every index, including the last vertex.",
+      "nonvacuity": "For n = 1 the identity satisfies both conditions and supplies a graph with one vertex. The identity works in every positive degree.",
+      "quantifiers": "The final declaration quantifies over every positive size n and every map Fin n → Fin n subject to the two Hessenberg conditions in §5.2.",
+      "scope_and_credit": "This is the Hessenberg presentation specified by Alexandersson and Leite in §5.2, printed p. 22, and invoked by Question 6.7.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An edgeless graph gives zero ascents for every coloring. Equal colors cannot occur on an edge of a proper coloring.",
+      "clause": "ascent-statistic",
+      "conclusion": "The cardinality returned by ascents is the exponent in each q-weighted term of sourceCoefficient, as in the coloring sum in §5.3.",
+      "definitions": "Filtering by HessenbergEdge keeps the smaller vertex first, and the strict comparison of the two colors retains exactly the ascending edges.",
+      "dependencies": "The filter uses product enumeration of Fin n and the same ordered edge predicate that defines the underlying simple graph.",
+      "hypotheses": "Vertex comparisons use the natural labeling and the input colors use their positive-integer order. Properness is imposed by sourceColorings.",
+      "nonvacuity": "On the two-vertex single-edge graph an increasing coloring has one ascent and a decreasing coloring has zero ascents.",
+      "quantifiers": "The ascent count ranges over all ordered pairs of vertices and is used for each contributing coloring at each real q with 0 ≤ q.",
+      "scope_and_credit": "The paper uses the color ascent statistic in the opening display of §5.3, printed p. 23, for the chromatic quasisymmetric function.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At q = 0 the terms with zero ascents contribute 1 and terms with positive ascent count contribute 0. At q = 1 each retained coloring contributes 1.",
+      "clause": "coloring-coefficients",
+      "conclusion": "Every coloring contributing to a fixed monomial uses only its palette. Each appears once in the finite sum. Ordered relabeling preserves the coefficient for every word with the same cuts.",
+      "definitions": "The palette lists the colors of the given word. Perm of the two color lists enforces equal multiplicities, which is exactly equality of their monomials.",
+      "dependencies": "Graph.Coloring enforces edge inequalities. List.Perm records multiplicities, and the finite palette enumeration computes the sum once per assignment.",
+      "hypotheses": "The graph Coloring witness imposes properness on the literal positive-integer assignment. Each assignment is then weighted by q raised to its ascent count.",
+      "nonvacuity": "In each positive degree the full cut set admits a strictly decreasing assignment of distinct colors. Its weight is 1 for every q ≥ 0.",
+      "quantifiers": "For every cut set T in positive degree and every admissible pair h and q, chromaticCoordinates evaluates the coefficient at the word for T.",
+      "scope_and_credit": "The coefficient represents the proper-coloring sum of §5.3. The pinned source proves the correspondence for arbitrary sorted positive alphabet words in chromaticCoordinates_apply_word.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For S empty every cut set qualifies. For S full only the full cut set qualifies. Degree one uses the single empty cut set.",
+      "clause": "fundamental-basis",
+      "conclusion": "The subset indicators give the fundamental elements as vectors of monomial coefficients. Their triangular incidence matrix with diagonal 1 gives a basis.",
+      "definitions": "A weakly increasing color word has a cut at each strict increase. Its coefficient in F_{n,S} is 1 precisely when every position in S is a cut.",
+      "dependencies": "Cuts uses Finset (Fin m). For a cut word, the rank at each position counts exactly the cuts at earlier positions.",
+      "hypotheses": "The degree is positive and the coordinates use increasing color indices with repetitions allowed. rankAt and cutWord realize every subset T.",
+      "nonvacuity": "The coefficient at T = S is 1 for each S, and the word whose colors increase by one at each cut realizes that coefficient.",
+      "quantifiers": "In degree n = m+1 the parameters S and T independently range over all subsets of the m possible strict positions.",
+      "scope_and_credit": "The paper adopts Gessel’s fundamental basis in §6.1, printed p. 25, and indexes it by the proper partial sums of compositions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The smallest positive degree gives Ψ_t(F_{1,∅}) = t. The degree-zero branch implements the paper’s Ψ_t(1) = 1 convention.",
+      "clause": "fundamental-length-map",
+      "conclusion": "psi_fundamental supplies existence by summing the monomial values over all supersets of S. The binomial identity gives the paper’s value t^(|S|+1).",
+      "definitions": "sourcePsi chooses a real linear map with values X^(S.card+1) on fundamental S. The sourceImage branch for degree zero returns the constant polynomial 1.",
+      "dependencies": "The construction uses real linear maps and real polynomial arithmetic. The pinned psi_unique theorem establishes uniqueness from the subset incidence matrix.",
+      "hypotheses": "In degree m+1 the input vector is chromaticCoordinates h q of that degree. The finite fundamental basis determines the linear map uniquely.",
+      "nonvacuity": "The chosen map exists through the explicit witness psi m, and its value on each fundamental element is a nonzero monomial.",
+      "quantifiers": "For each positive degree the linear map must send every fundamental basis vector for that degree to the specified power of t.",
+      "scope_and_credit": "This is Ψ_t of §6.1. Theorem 5.2 and equation (23) concern the elementary-length image Φ_t, a different specialization treated separately in the paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The universal statement includes q = 0, q = 1 and n = 1. The degree-zero convention is supplied in the definition of sourceImage and the theorem quantifies over positive degrees.",
+      "clause": "universal-real-rootedness",
+      "conclusion": "The proposition asserts the affirmative answer. At t = 1 the full-cut coefficient is positive, since it includes the decreasing injective coloring, so splitting is equivalent to all complex zeros being real.",
+      "definitions": "sourceImage h q denotes the fundamental-length image of X_{H_h}(X;q). Polynomial.Splits expresses splitting of this polynomial over its coefficient field ℝ.",
+      "dependencies": "The conclusion uses Mathlib Polynomial.Splits and the local sourceImage definition. The TrureTuring result is used by Solution.lean to prove the negation separately.",
+      "hypotheses": "The only domain restrictions are positive size, weak increase, extensivity of h and the nonnegative real ascent weight. All naturally labeled graphs H_h are included.",
+      "nonvacuity": "The one-vertex case gives t for every q. The pinned refutation instantiates the same quantifiers at the naturally labeled four-vertex path and q = 16.",
+      "quantifiers": "The declaration quantifies universally over positive n, every Hessenberg function h of that size, and every real weight q ≥ 0.",
+      "scope_and_credit": "Alexandersson and Leite pose this last yes/no clause of Question 6.7. TrureTuring supplies the formal disproof. The broader map classifications in the question remain distinct.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "2ca8bf3eab0eb128d734e45c1f894b229b4bace5c14ae7d052313e8324b5fca7",
+  "repository": "lean4human/L4H-20261209-145327-B3D1-AlexanderssonLeiteFundamentalLengthRealRootedness",
+  "reviewer_operation": "site-review-y1sV2HQVbAyGa7tjXjsTe133_shlHPWqOx2Be66qZPo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The final yes/no sentence in Question 6.7 fixes Ψ_t and universally quantifies over naturally labeled H_h and real q ≥ 0. The clauses account for the graph and Hessenberg constraints from §5.2, the ascent-weighted coloring coefficients from §5.3, the fundamental basis and specialization from §6.1, and splitting of the resulting real polynomial. The paper’s reciprocity identity in (29) covers the equivalent ω formulation. The earlier classification clauses and the later questions about conditions on the weights address independent obligations.",
+  "source_digest": "776c9cedb2eec3167d2c1d4c344fa09be9ade3b2f9aa7270d4393590afedf5b6",
+  "target_id": "proposition"
+}
