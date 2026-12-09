@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For a positive integer \\(n\\), let \\([n]=\\{1,\\ldots,n\\}\\). Let \\(h\\colon[n]\\to[n]\\) be weakly increasing with \\(h(i)\\ge i\\) for every \\(i\\), and let \\(H_h\\) be the natural unit interval graph with edges \\(\\{i,j\\}\\) for \\(i<j\\le h(i)\\).",
+      "id": "hessenberg-graph",
+      "lean_fragment": "private abbrev HessenbergEdge {n : ℕ} (h : Fin n → Fin n) (i j : Fin n) : Prop :=\n  i < j ∧ j ≤ h i\n\nprivate def hessenbergGraph {n : ℕ} (h : Fin n → Fin n) : SimpleGraph (Fin n) where\n  Adj i j := HessenbergEdge h i j ∨ HessenbergEdge h j i\n  symm := ⟨fun _ _ h => h.symm⟩\n  loopless := ⟨fun i => by simp [HessenbergEdge]⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\operatorname{asc}(\\kappa)=\\#\\{(i,j):i<j\\le h(i),\\ \\kappa(i)<\\kappa(j)\\},",
+      "id": "ascent-statistic",
+      "lean_fragment": "private def ascents {n : ℕ} {α : Type} [LinearOrder α]\n    (h : Fin n → Fin n) (c : Fin n → α) : ℕ :=\n  ((univ : Finset (Fin n × Fin n)).filter\n    (fun ij => HessenbergEdge h ij.1 ij.2 ∧ c ij.1 < c ij.2)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For \\(q\\in\\mathbb R_{\\ge 0}\\), define the chromatic quasisymmetric function\n\\[\nX_{H_h}(X;q)=\\sum_{\\kappa\\ \\mathrm{proper}}q^{\\operatorname{asc}(\\kappa)}\n  \\prod_{i=1}^{n}x_{\\kappa(i)},\n\\qquad\n\\operatorname{asc}(\\kappa)=\\#\\{(i,j):i<j\\le h(i),\\ \\kappa(i)<\\kappa(j)\\},\n\\]\nwhere \\(\\kappa\\colon[n]\\to\\mathbb Z_{>0}\\). For \\(S\\subseteq[n-1]\\), Gessel's fundamental function \\(F_{n,S}\\) is the sum of \\(x_{a_1}\\cdots x_{a_n}\\) over \\(1\\le a_1\\le\\cdots\\le a_n\\), with \\(a_j<a_{j+1}\\) for each \\(j\\in S\\). Define the linear map \\(\\Psi_t\\) by \\(\\Psi_t(F_{n,S})=t^{|S|+1}\\) and \\(\\Psi_t(1)=1\\).",
+      "id": "coloring-coefficients",
+      "lean_fragment": "private abbrev SameMonomial {n : ℕ} {α : Type} (c w : Fin n → α) : Prop :=\n  (List.ofFn c).Perm (List.ofFn w)\n\nprivate def palette {n : ℕ} (w : Fin n → ℕ+) : Finset ℕ+ := univ.image w\n\n/-- The literal coefficient of the coloring sum at the monomial with color\nword w. A coloring contributing to this coefficient uses colors in w. -/\nprivate noncomputable def sourceColorings {n : ℕ} (h : Fin n → Fin n) (w : Fin n → ℕ+) :\n    Finset (Fin n → palette w) := by\n  classical\n  exact univ.filter (fun c =>\n    (∃ k : (hessenbergGraph h).Coloring ℕ+, ∀ i, k i = (c i).val) ∧\n    SameMonomial (Subtype.val ∘ c) w)\n\nprivate noncomputable def sourceCoefficient {n : ℕ} (h : Fin n → Fin n) (q : ℝ)\n    (w : Fin n → ℕ+) : ℝ :=\n  ∑ c ∈ sourceColorings h w, q ^ ascents h (Subtype.val ∘ c)\n\n/-- One actual alphabet word realizing each cut pattern. -/\nprivate def alphabetWord {m : ℕ} (T : Cuts m) : Fin (m + 1) → ℕ+ :=\n  Nat.succPNat ∘ Fin.val ∘ cutWord T\n\nprivate noncomputable def chromaticCoordinates {m : ℕ} (h : Fin (m + 1) → Fin (m + 1))\n    (q : ℝ) (T : Cuts m) : ℝ :=\n  sourceCoefficient h q (alphabetWord T)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "where \\(\\kappa\\colon[n]\\to\\mathbb Z_{>0}\\). For \\(S\\subseteq[n-1]\\), Gessel's fundamental function \\(F_{n,S}\\) is the sum of \\(x_{a_1}\\cdots x_{a_n}\\) over \\(1\\le a_1\\le\\cdots\\le a_n\\), with \\(a_j<a_{j+1}\\) for each \\(j\\in S\\). Define the linear map \\(\\Psi_t\\) by \\(\\Psi_t(F_{n,S})=t^{|S|+1}\\) and \\(\\Psi_t(1)=1\\).",
+      "id": "fundamental-basis",
+      "lean_fragment": "private abbrev Cuts (m : ℕ) := Finset (Fin m)\n\nprivate def rankAt {m : ℕ} (T : Cuts m) (i : Fin (m + 1)) : ℕ :=\n  (T.filter (fun j => j.val < i.val)).card\n\nprivate def cutWord {m : ℕ} (T : Cuts m) (i : Fin (m + 1)) : Fin (T.card + 1) :=\n  ⟨rankAt T i, Nat.lt_succ_of_le (card_filter_le _ _)⟩\n\n/-- In cut coordinates, a fundamental element contains each monomial whose strict\npositions contain S. The coefficient is one because its sorted word is unique. -/\nprivate noncomputable def fundamental {m : ℕ} (S : Cuts m) : Cuts m → ℝ :=\n  fun T => if S ⊆ T then 1 else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "where \\(\\kappa\\colon[n]\\to\\mathbb Z_{>0}\\). For \\(S\\subseteq[n-1]\\), Gessel's fundamental function \\(F_{n,S}\\) is the sum of \\(x_{a_1}\\cdots x_{a_n}\\) over \\(1\\le a_1\\le\\cdots\\le a_n\\), with \\(a_j<a_{j+1}\\) for each \\(j\\in S\\). Define the linear map \\(\\Psi_t\\) by \\(\\Psi_t(F_{n,S})=t^{|S|+1}\\) and \\(\\Psi_t(1)=1\\).",
+      "id": "fundamental-length-map",
+      "lean_fragment": "private noncomputable def sourcePsi (m : ℕ) : (Cuts m → ℝ) →ₗ[ℝ] Polynomial ℝ :=\n  Classical.choose (show ∃ L : (Cuts m → ℝ) →ₗ[ℝ] Polynomial ℝ,\n    ∀ S, L (fundamental S) = X ^ (S.card + 1) from ⟨psi m, psi_fundamental⟩)\n\nprivate noncomputable def sourceImage {n : ℕ} (h : Fin n → Fin n) (q : ℝ) : Polynomial ℝ :=\n  match n with\n  | 0 => 1\n  | m + 1 => sourcePsi m (chromaticCoordinates h q)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does \\(\\Psi_t(X_{H_h}(X;q))\\) have only real zeros as a polynomial in \\(t\\) for every such \\(n,h,q\\)?",
+      "id": "universal-real-rootedness",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 0 < n → ∀ (h : Fin n → Fin n), Monotone h →\n    (∀ i, i ≤ h i) → ∀ (q : ℝ), 0 ≤ q → (sourceImage h q).Splits",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-32d030521be75a4b5ba5174bb34652735b478aea",
+  "reading": {
+    "en": {
+      "contribution": "The Lean declaration states the universal real-rootedness question via splitting of a real polynomial. Its cut coordinates realize the coloring sum and the fundamental-length map that define the polynomial. The pinned TrureTuring theorem supplies a disproof using the naturally labeled four-vertex path at q = 16.",
+      "credit": "Per Alexandersson and Leonardo Saud Maia Leite posed the question in arXiv:2610.41502v1, §6.4, Question 6.7, printed p. 29. The formal counterexample is due to TrureTuring contributors and is recorded in AlexanderssonLeiteFundamentalLengthRefutation.result.",
+      "motivation": "The ordinary chromatic fundamental-length image is real-rooted for chordal graphs by Brenti’s result, recalled in Corollary 6.2. The question asks whether this property persists with every nonnegative real ascent weight on natural unit interval graphs.",
+      "statement": "For a positive integer \\(n\\), let \\([n]=\\{1,\\ldots,n\\}\\). Let \\(h\\colon[n]\\to[n]\\) be weakly increasing with \\(h(i)\\ge i\\) for every \\(i\\), and let \\(H_h\\) be the natural unit interval graph with edges \\(\\{i,j\\}\\) for \\(i<j\\le h(i)\\).\n\nFor \\(q\\in\\mathbb R_{\\ge 0}\\), define the chromatic quasisymmetric function\n\\[\nX_{H_h}(X;q)=\\sum_{\\kappa\\ \\mathrm{proper}}q^{\\operatorname{asc}(\\kappa)}\n  \\prod_{i=1}^{n}x_{\\kappa(i)},\n\\qquad\n\\operatorname{asc}(\\kappa)=\\#\\{(i,j):i<j\\le h(i),\\ \\kappa(i)<\\kappa(j)\\},\n\\]\nwhere \\(\\kappa\\colon[n]\\to\\mathbb Z_{>0}\\). For \\(S\\subseteq[n-1]\\), Gessel's fundamental function \\(F_{n,S}\\) is the sum of \\(x_{a_1}\\cdots x_{a_n}\\) over \\(1\\le a_1\\le\\cdots\\le a_n\\), with \\(a_j<a_{j+1}\\) for each \\(j\\in S\\). Define the linear map \\(\\Psi_t\\) by \\(\\Psi_t(F_{n,S})=t^{|S|+1}\\) and \\(\\Psi_t(1)=1\\).\n\nDoes \\(\\Psi_t(X_{H_h}(X;q))\\) have only real zeros as a polynomial in \\(t\\) for every such \\(n,h,q\\)?",
+      "title": "Real-rootedness of weighted fundamental-length specializations (Alexandersson–Leite, Question 6.7)"
+    },
+    "zh": {
+      "contribution": "冻结 Lean 命题用实系数多项式在实数域上分裂表达原问。切点坐标保留正常染色和的系数，并实现基本基长度映射。固定的 TrureTuring 声明以自然标号的四顶点路径和 q = 16 给出否证。",
+      "credit": "问题由 Per Alexandersson 和 Leonardo Saud Maia Leite 在 arXiv:2610.41502v1 第 6.4 节、印刷第 29 页提出。形式化反例来自 TrureTuring 贡献者，见 AlexanderssonLeiteFundamentalLengthRefutation.result。",
+      "motivation": "原文推论 6.2 引用 Brenti 的结果，说明弦图普通染色函数的基本基长度像具有实根性。问题 6.7 的末句追问，自然单位区间图加入任意非负实上升权重后是否仍有这一性质。",
+      "statement": "设 \\(n\\) 为正整数，记 \\([n]=\\{1,\\ldots,n\\}\\)。设 \\(h\\colon[n]\\to[n]\\) 单调不减且对每个 \\(i\\) 都有 \\(h(i)\\ge i\\)。令 \\(H_h\\) 为自然单位区间图，其边为满足 \\(i<j\\le h(i)\\) 的 \\(\\{i,j\\}\\)。\n\n对 \\(q\\in\\mathbb R_{\\ge 0}\\)，定义染色拟对称函数\n\\[\nX_{H_h}(X;q)=\\sum_{\\kappa\\ \\mathrm{proper}}q^{\\operatorname{asc}(\\kappa)}\n  \\prod_{i=1}^{n}x_{\\kappa(i)},\n\\qquad\n\\operatorname{asc}(\\kappa)=\\#\\{(i,j):i<j\\le h(i),\\ \\kappa(i)<\\kappa(j)\\},\n\\]\n其中 \\(\\kappa\\colon[n]\\to\\mathbb Z_{>0}\\) 遍历正常染色。对 \\(S\\subseteq[n-1]\\)，Gessel 基本拟对称函数 \\(F_{n,S}\\) 是所有满足 \\(1\\le a_1\\le\\cdots\\le a_n\\) 且对每个 \\(j\\in S\\) 均有 \\(a_j<a_{j+1}\\) 的单项式 \\(x_{a_1}\\cdots x_{a_n}\\) 之和。线性映射 \\(\\Psi_t\\) 由 \\(\\Psi_t(F_{n,S})=t^{|S|+1}\\) 和 \\(\\Psi_t(1)=1\\) 定义。\n\n对所有这样的 \\(n,h,q\\)，关于 \\(t\\) 的多项式 \\(\\Psi_t(X_{H_h}(X;q))\\) 是否只有实根？",
+      "title": "带权基本基长度特化的实根性（Alexandersson–Leite，问题 6.7）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-145327-B3D1-AlexanderssonLeiteFundamentalLengthRealRootedness",
+  "review_scope": {
+    "boundary_cases": "The target includes q = 0 with q^0 = 1, and n = 1 with Ψ_t(F_{1,∅}) = t. Its sourceImage definition also implements Ψ_t(1) = 1 for degree zero.",
+    "correspondence": {
+      "conclusion": "The affirmative answer is the assertion (sourceImage h q).Splits for every admissible triple. Solution.lean cites the pinned refutation to prove the negation.",
+      "correspondence": "Each cut set records the strict rises of an increasing word. A finite palette gives its exact weighted coloring coefficient. Summing the monomial images over all cut supersets recovers the prescribed fundamental-basis values.",
+      "definitions": "Sections 5.2 and 5.3 define the natural unit interval graph and the ascent-weighted proper-coloring sum. Section 6.1 defines Gessel’s basis and Ψ_t(F_{n,S}) = t^(|S|+1).",
+      "hypotheses": "The order-preserving shift from Fin n to [n] transports the Hessenberg conditions. The target retains positive n, monotone and extensive h, and every real q ≥ 0.",
+      "reviewer": "site-review-y1sV2HQVbAyGa7tjXjsTe133_shlHPWqOx2Be66qZPo",
+      "scope": "The frozen statement fixes Ψ_t and covers the final yes/no clause. Proposition 6.1 and the reciprocity paragraph give the equivalent version with ω applied to X_{H_h}(X;q). The classification of normalized linear maps asks for a larger result.",
+      "source_statement": "The last sentence of Question 6.7 asks whether Ψ_t(X_{H_h}(X;q)) is real-rooted for every h and q described just before it. The question is on printed p. 29 of arXiv:2610.41502v1."
+    },
+    "dependencies": "The frozen target uses Mathlib graph colorings, finite sums, linear maps and polynomial splitting. The proposed disproof separately imports the fixed TrureTuring module.",
+    "domains": "The degree is a positive natural number, vertices are naturally ordered, colors are positive integers, and the weight is a nonnegative real. The specialization is a polynomial over ℝ in the variable t.",
+    "nonvacuity": "The identity is an admissible Hessenberg function in every positive degree. Evaluating the image at t = 1 selects the full-cut coefficient, which is at least 1 by the decreasing injective coloring.",
+    "preparer": "site-publication-32d030521be75a4b5ba5174bb34652735b478aea",
+    "reviewer": "site-review-y1sV2HQVbAyGa7tjXjsTe133_shlHPWqOx2Be66qZPo",
+    "source_sha256": "776c9cedb2eec3167d2c1d4c344fa09be9ade3b2f9aa7270d4393590afedf5b6",
+    "target_digest": "5914977fbc36c4a34ba3b25f06bc4432d0511e4f7a3f4495e936c5c8d30101e9"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Per Alexandersson",
+      "Leonardo Saud Maia Leite"
+    ],
+    "locator": "arXiv:2610.41502v1, §6.4, Question 6.7, final yes/no clause (printed p. 29). Definitions in §§5.2–5.3 and 6.1 (printed pp. 22–23 and 25).",
+    "path": "README.md",
+    "prior_credit": "Corollary 6.2 records Brenti’s real-rootedness theorem for the ordinary chordal chromatic case at q = 1. Theorem 5.2 proves all-weight real-rootedness for the acyclic sink specialization, identified with the elementary-length specialization by (23). TrureTuring refutes the weighted fundamental-length assertion in AlexanderssonLeiteFundamentalLengthRefutation.result using the naturally labeled four-vertex path at q = 16.",
+    "revision": "32d030521be75a4b5ba5174bb34652735b478aea",
+    "sha256": "776c9cedb2eec3167d2c1d4c344fa09be9ade3b2f9aa7270d4393590afedf5b6"
+  },
+  "source_digest": "776c9cedb2eec3167d2c1d4c344fa09be9ade3b2f9aa7270d4393590afedf5b6",
+  "sources": {
+    "README.md": {
+      "sha256": "776c9cedb2eec3167d2c1d4c344fa09be9ade3b2f9aa7270d4393590afedf5b6"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra\nimport Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex\nimport Mathlib.Data.Finset.Interval\nimport Mathlib.Data.Fintype.Pi\nimport Mathlib.Data.PNat.Basic\nimport Mathlib.Algebra.BigOperators.Ring.Finset\nimport Mathlib.Algebra.Polynomial.Splits\nimport Mathlib.Basic.Real.Basic\nimport Mathlib.LinearAlgebra.Pi\n\nopen Finset Polynomial\nopen scoped BigOperators\n\nprivate abbrev HessenbergEdge {n : ℕ} (h : Fin n → Fin n) (i j : Fin n) : Prop :=\n  i < j ∧ j ≤ h i\n\nprivate def hessenbergGraph {n : ℕ} (h : Fin n → Fin n) : SimpleGraph (Fin n) where\n  Adj i j := HessenbergEdge h i j ∨ HessenbergEdge h j i\n  symm := ⟨fun _ _ h => h.symm⟩\n  loopless := ⟨fun i => by simp [HessenbergEdge]⟩\n\nprivate def ascents {n : ℕ} {α : Type} [LinearOrder α]\n    (h : Fin n → Fin n) (c : Fin n → α) : ℕ :=\n  ((univ : Finset (Fin n × Fin n)).filter\n    (fun ij => HessenbergEdge h ij.1 ij.2 ∧ c ij.1 < c ij.2)).card\n\nprivate abbrev Cuts (m : ℕ) := Finset (Fin m)\n\nprivate def rankAt {m : ℕ} (T : Cuts m) (i : Fin (m + 1)) : ℕ :=\n  (T.filter (fun j => j.val < i.val)).card\n\nprivate def cutWord {m : ℕ} (T : Cuts m) (i : Fin (m + 1)) : Fin (T.card + 1) :=\n  ⟨rankAt T i, Nat.lt_succ_of_le (card_filter_le _ _)⟩\n\n/-- In cut coordinates, a fundamental element contains each monomial whose strict\npositions contain S. The coefficient is one because its sorted word is unique. -/\nprivate noncomputable def fundamental {m : ℕ} (S : Cuts m) : Cuts m → ℝ :=\n  fun T => if S ⊆ T then 1 else 0\n\nprivate noncomputable def monomialImage {m : ℕ} (T : Cuts m) : Polynomial ℝ :=\n  X ^ (T.card + 1) * (1 - X) ^ (m - T.card)\n\nprivate noncomputable def psi (m : ℕ) : (Cuts m → ℝ) →ₗ[ℝ] Polynomial ℝ where\n  toFun f := ∑ T : Cuts m, f T • monomialImage T\n  map_add' f g := by simp only [Pi.add_apply, add_smul, sum_add_distrib]\n  map_smul' a f := by\n    simp only [Pi.smul_apply, smul_smul, RingHom.id_apply, smul_sum, smul_eq_mul]\n\nprivate theorem psi_fundamental {m : ℕ} (S : Cuts m) :\n    psi m (fundamental S) = X ^ (S.card + 1) := by\n  classical\n  let available : Finset (Fin m) := univ \\ S\n  have hAvailable : available.card = m - S.card := by\n    simp [available, card_sdiff_of_subset (subset_univ S)]\n  have hreindex :\n      (∑ T ∈ (univ : Finset (Cuts m)).filter (S ⊆ ·), monomialImage T) =\n      ∑ U ∈ available.powerset,\n        X ^ (S.card + 1) * (X ^ U.card * (1 - X) ^ (available.card - U.card)) := by\n    rw [← powerset_univ (α := Fin m), ← Icc_eq_filter_powerset,\n      Icc_eq_image_powerset (subset_univ S), sum_image]\n    · refine sum_congr rfl fun U hU => ?_\n      have hdis : Disjoint S U :=\n        disjoint_sdiff_self_right.mono_right (mem_powerset.1 hU)\n      have hcard := card_union_of_disjoint hdis\n      have hpow : (S ∪ U).card + 1 = (S.card + 1) + U.card := by omega\n      have hexp : m - (S ∪ U).card = available.card - U.card := by omega\n      rw [monomialImage, hpow, hexp, pow_add, mul_assoc]\n    · intro U hU V hV hUV\n      exact disjoint_injOn_union_left S\n        (disjoint_sdiff_self_right.mono_right (mem_powerset.1 hU))\n        (disjoint_sdiff_self_right.mono_right (mem_powerset.1 hV))\n        (by simpa only [Finset.union_comm S] using hUV)\n  change (∑ T : Cuts m, (if S ⊆ T then (1 : ℝ) else 0) • monomialImage T) = _\n  simp only [ite_smul, one_smul, zero_smul, ← sum_filter]\n  rw [hreindex, ← mul_sum, sum_pow_mul_eq_add_pow]\n  simp\n\n/-- Two words contribute the same monomial exactly when every color has\nthe same multiplicity in the two words. -/\nprivate abbrev SameMonomial {n : ℕ} {α : Type} (c w : Fin n → α) : Prop :=\n  (List.ofFn c).Perm (List.ofFn w)\n\nprivate def palette {n : ℕ} (w : Fin n → ℕ+) : Finset ℕ+ := univ.image w\n\n/-- The literal coefficient of the coloring sum at the monomial with color\nword w. A coloring contributing to this coefficient uses colors in w. -/\nprivate noncomputable def sourceColorings {n : ℕ} (h : Fin n → Fin n) (w : Fin n → ℕ+) :\n    Finset (Fin n → palette w) := by\n  classical\n  exact univ.filter (fun c =>\n    (∃ k : (hessenbergGraph h).Coloring ℕ+, ∀ i, k i = (c i).val) ∧\n    SameMonomial (Subtype.val ∘ c) w)\n\nprivate noncomputable def sourceCoefficient {n : ℕ} (h : Fin n → Fin n) (q : ℝ)\n    (w : Fin n → ℕ+) : ℝ :=\n  ∑ c ∈ sourceColorings h w, q ^ ascents h (Subtype.val ∘ c)\n\n/-- One actual alphabet word realizing each cut pattern. -/\nprivate def alphabetWord {m : ℕ} (T : Cuts m) : Fin (m + 1) → ℕ+ :=\n  Nat.succPNat ∘ Fin.val ∘ cutWord T\n\nprivate noncomputable def chromaticCoordinates {m : ℕ} (h : Fin (m + 1) → Fin (m + 1))\n    (q : ℝ) (T : Cuts m) : ℝ :=\n  sourceCoefficient h q (alphabetWord T)\n\n/-- In positive degree the source defines Ψ by its values on the fundamental\nbasis. The computed monomial formula is a realization of this prescription. -/\nprivate noncomputable def sourcePsi (m : ℕ) : (Cuts m → ℝ) →ₗ[ℝ] Polynomial ℝ :=\n  Classical.choose (show ∃ L : (Cuts m → ℝ) →ₗ[ℝ] Polynomial ℝ,\n    ∀ S, L (fundamental S) = X ^ (S.card + 1) from ⟨psi m, psi_fundamental⟩)\n\nprivate noncomputable def sourceImage {n : ℕ} (h : Fin n → Fin n) (q : ℝ) : Polynomial ℝ :=\n  match n with\n  | 0 => 1\n  | m + 1 => sourcePsi m (chromaticCoordinates h q)\n\n/-- Alexandersson–Leite, Question 6.7, final yes/no clause (arXiv:2610.41502v1, p. 29). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 0 < n → ∀ (h : Fin n → Fin n), Monotone h →\n    (∀ i, i ≤ h i) → ∀ (q : ℝ), 0 ≤ q → (sourceImage h q).Splits\n",
+    "state": "preparing",
+    "target_digest": "5914977fbc36c4a34ba3b25f06bc4432d0511e4f7a3f4495e936c5c8d30101e9"
+  },
+  "target_id": "proposition"
+}
